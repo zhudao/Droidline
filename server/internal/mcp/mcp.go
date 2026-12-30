@@ -94,7 +94,7 @@ func Run(o Options) error {
 	if err != nil {
 		return err
 	}
-	cl, err := client.Dial(o.Addr, o.Token)
+	cl, err := client.DialReconnecting(o.Addr, o.Token)
 	if errors.Is(err, client.ErrNotRunning) {
 		st, serr := store.Open(o.Home)
 		if serr != nil {
@@ -106,7 +106,7 @@ func Run(o Options) error {
 		}
 		defer srv.Close()
 		fmt.Fprintln(os.Stderr, "droidline mcp: started an embedded server")
-		cl, err = client.Dial(fmt.Sprintf("127.0.0.1:%d", srv.ClientPort), o.Token)
+		cl, err = client.DialReconnecting(fmt.Sprintf("127.0.0.1:%d", srv.ClientPort), o.Token)
 	}
 	if err != nil {
 		return err
@@ -117,7 +117,7 @@ func Run(o Options) error {
 }
 
 type session struct {
-	cl     *client.Client
+	cl     *client.Reconnecting
 	sp     *spec.Spec
 	allow  map[string]bool
 	device string
